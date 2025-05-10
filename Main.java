@@ -115,7 +115,8 @@ public class Main {
     private static void registerUser() {
         System.out.println("\n=== User Registration ===");
 
-        // التحقق من الاسم
+       
+    
         String name;
         while (true) {
             System.out.print("Enter your name: ");
@@ -126,7 +127,7 @@ public class Main {
             System.out.println("Invalid name. Name cannot be empty.");
         }
 
-        // التحقق من البريد الإلكتروني
+        
         String email;
         while (true) {
             System.out.print("Enter your email: ");
@@ -137,7 +138,7 @@ public class Main {
             System.out.println("Invalid email. Please enter a valid Gmail address.");
         }
 
-        // التحقق من اسم المستخدم
+       
         String username;
         while (true) {
             System.out.print("Choose a username: ");
@@ -148,7 +149,7 @@ public class Main {
             System.out.println("Invalid username. Either empty or already taken.");
         }
 
-        // التحقق من كلمة المرور
+        
         String password;
         while (true) {
             System.out.print("Choose a password (min 8 chars): ");
@@ -159,7 +160,7 @@ public class Main {
             System.out.println("Invalid password. Must be at least 8 characters.");
         }
 
-        // التحقق من تأكيد كلمة المرور
+       
         String confirmPassword;
         while (true) {
             System.out.print("Confirm Password: ");
@@ -170,13 +171,13 @@ public class Main {
             System.out.println("Passwords do not match. Please try again.");
         }
 
-        // إذا وصلنا إلى هنا، كل المدخلات صحيحة
+        
         boolean success = authService.registerUser(name, email, username, password, confirmPassword);
 
         if (success) {
             System.out.println("Registration successful! You can now login.");
         } else {
-            System.out.println("Registration failed unexpectedly. Please try again.");
+            System.out.println("Registration failed . Please try again.");
         }
     }
 
