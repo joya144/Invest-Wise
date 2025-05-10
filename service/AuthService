@@ -1,1 +1,50 @@
+package service;
 
+import model.User;
+import repository.UserRepository;
+import java.util.regex.Pattern;
+
+public class AuthService {
+    private UserRepository userRepository;
+
+    public AuthService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    public boolean registerUser(String name, String email, String username,
+                                String password, String confirmPassword) {
+        // Validate inputs
+        if (name == null || name.isEmpty() ||
+                !isValidGmail(email) ||
+                username == null || username.isEmpty() ||
+                password == null || password.length() < 8) {
+            return false;
+        }
+
+        // Check password confirmation
+        if (!password.equals(confirmPassword)) {
+            return false;
+        }
+
+        // Check if username exists
+        if (userRepository.findByUsername(username) != null) {
+            return false;
+        }
+
+        // Create new user
+        User user = new User(name, email, username, password);
+        return userRepository.save(user);
+    }
+
+    private boolean isValidGmail(String email) {
+        return Pattern.matches("^[\\w.+\\-]+@gmail\\.com$", email.toLowerCase());
+    }
+
+    public User login(String username, String password) {
+        User user = userRepository.findByUsername(username);
+        if (user != null && user.getPassword().equals(password)) {
+            return user;
+        }
+        return null;
+    }
+}
