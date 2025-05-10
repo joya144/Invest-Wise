@@ -11,33 +11,39 @@ public class AuthService {
         this.userRepository = userRepository;
     }
 
+
+    public boolean isValidName(String name) {
+        return name != null && !name.isEmpty();
+    }
+
+    public boolean isValidEmail(String email) {
+        return email != null && Pattern.matches("^[\\w.+\\-]+@gmail\\.com$", email.toLowerCase());
+    }
+
+    public boolean isValidUsername(String username) {
+        return username != null && !username.isEmpty() && userRepository.findByUsername(username) == null;
+    }
+
+    public boolean isValidPassword(String password) {
+        return password != null && password.length() >= 8;
+    }
+
+    public boolean doPasswordsMatch(String password, String confirmPassword) {
+        return password != null && password.equals(confirmPassword);
+    }
+
     public boolean registerUser(String name, String email, String username,
                                 String password, String confirmPassword) {
-        // Validate inputs
-        if (name == null || name.isEmpty() ||
-                !isValidGmail(email) ||
-                username == null || username.isEmpty() ||
-                password == null || password.length() < 8) {
-            return false;
-        }
-
-        // Check password confirmation
-        if (!password.equals(confirmPassword)) {
-            return false;
-        }
-
-        // Check if username exists
-        if (userRepository.findByUsername(username) != null) {
+        // Validate all inputs
+        if (!isValidName(name) || !isValidEmail(email) ||
+                !isValidUsername(username) || !isValidPassword(password) ||
+                !doPasswordsMatch(password, confirmPassword)) {
             return false;
         }
 
         // Create new user
         User user = new User(name, email, username, password);
         return userRepository.save(user);
-    }
-
-    private boolean isValidGmail(String email) {
-        return Pattern.matches("^[\\w.+\\-]+@gmail\\.com$", email.toLowerCase());
     }
 
     public User login(String username, String password) {
