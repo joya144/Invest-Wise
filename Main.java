@@ -115,8 +115,7 @@ public class Main {
     private static void registerUser() {
         System.out.println("\n=== User Registration ===");
 
-       
-    
+
         String name;
         while (true) {
             System.out.print("Enter your name: ");
@@ -127,7 +126,7 @@ public class Main {
             System.out.println("Invalid name. Name cannot be empty.");
         }
 
-        
+
         String email;
         while (true) {
             System.out.print("Enter your email: ");
@@ -138,7 +137,7 @@ public class Main {
             System.out.println("Invalid email. Please enter a valid Gmail address.");
         }
 
-       
+
         String username;
         while (true) {
             System.out.print("Choose a username: ");
@@ -149,7 +148,7 @@ public class Main {
             System.out.println("Invalid username. Either empty or already taken.");
         }
 
-        
+
         String password;
         while (true) {
             System.out.print("Choose a password (min 8 chars): ");
@@ -160,7 +159,7 @@ public class Main {
             System.out.println("Invalid password. Must be at least 8 characters.");
         }
 
-       
+
         String confirmPassword;
         while (true) {
             System.out.print("Confirm Password: ");
@@ -171,13 +170,13 @@ public class Main {
             System.out.println("Passwords do not match. Please try again.");
         }
 
-        
+
         boolean success = authService.registerUser(name, email, username, password, confirmPassword);
 
         if (success) {
             System.out.println("Registration successful! You can now login.");
         } else {
-            System.out.println("Registration failed . Please try again.");
+            System.out.println("Registration failed. Please try again.");
         }
     }
 
@@ -202,23 +201,73 @@ public class Main {
     private static void addAsset() {
         System.out.println("\n=== Add New Asset ===");
 
-        System.out.println("Asset Types: Stocks, Real Estate, Crypto, Gold");
-        System.out.print("Enter asset type: ");
-        String type = scanner.nextLine();
 
-        System.out.print("Enter asset name: ");
-        String name = scanner.nextLine();
+        String type;
+        while (true) {
+            System.out.println("Asset Types: Stocks, Real Estate, Crypto, Gold");
+            System.out.print("Enter asset type: ");
+            type = scanner.nextLine().trim();
+            if (!type.isEmpty()) {
+                break;
+            }
+            System.out.println(" Asset type cannot be empty. Please try again.");
+        }
 
-        System.out.print("Enter quantity: ");
-        double quantity = scanner.nextDouble();
 
-        System.out.print("Enter purchase price: ");
-        double price = scanner.nextDouble();
+        String name;
+        while (true) {
+            System.out.print("Enter asset name: ");
+            name = scanner.nextLine().trim();
+            if (!name.isEmpty()) {
+                break;
+            }
+            System.out.println(" Asset name cannot be empty. Please try again.");
+        }
+
+        double quantity;
+        while (true) {
+            System.out.print("Enter quantity: ");
+            try {
+                quantity = scanner.nextDouble();
+                if (quantity > 0) {
+                    break;
+                }
+                System.out.println(" Quantity must be greater than 0. Please try again.");
+            } catch (Exception e) {
+                System.out.println(" Invalid input. Please enter a valid number.");
+                scanner.nextLine(); // Clear invalid input
+            }
+        }
+
+
+        double price;
+        while (true) {
+            System.out.print("Enter purchase price: ");
+            try {
+                price = scanner.nextDouble();
+                if (price > 0) {
+                    break;
+                }
+                System.out.println(" Price must be greater than 0. Please try again.");
+            } catch (Exception e) {
+                System.out.println(" Invalid input. Please enter a valid number.");
+                scanner.nextLine(); // Clear invalid input
+            }
+        }
         scanner.nextLine(); // consume newline
 
-        System.out.print("Enter purchase date (YYYY-MM-DD): ");
-        String dateStr = scanner.nextLine();
-        LocalDate purchaseDate = LocalDate.parse(dateStr);
+
+        LocalDate purchaseDate;
+        while (true) {
+            System.out.print("Enter purchase date (YYYY-MM-DD): ");
+            String dateStr = scanner.nextLine().trim();
+            try {
+                purchaseDate = LocalDate.parse(dateStr);
+                break;
+            } catch (Exception e) {
+                System.out.println("Invalid date format. Please use YYYY-MM-DD format.");
+            }
+        }
 
         boolean success = portfolioService.addAsset(
                 currentUser.getId(), name, type, quantity, purchaseDate, price);
@@ -226,10 +275,9 @@ public class Main {
         if (success) {
             System.out.println("Asset added successfully!");
         } else {
-            System.out.println("Failed to add asset. Please check your inputs.");
+            System.out.println("Failed to add asset. Please try again.");
         }
     }
-
     private static void manageAssets() {
         List<Asset> assets = portfolioService.getUserAssets(currentUser.getId());
 
@@ -238,48 +286,58 @@ public class Main {
             return;
         }
 
-        System.out.println("\n=== Your Assets ===");
-        for (int i = 0; i < assets.size(); i++) {
-            Asset asset = assets.get(i);
-            System.out.printf("%d. %s (%s) - Qty: %.2f, Price: %.2f, Date: %s\n",
-                    i + 1, asset.getName(), asset.getType(),
-                    asset.getQuantity(), asset.getPurchasePrice(), asset.getPurchaseDate());
-        }
-
-        System.out.println("\nOptions:");
-        System.out.println("1. Edit Asset");
-        System.out.println("2. Remove Asset");
-        System.out.println("3. Back to Main Menu");
-        System.out.print("Choose an option: ");
-
-        int choice = scanner.nextInt();
-        scanner.nextLine(); // consume newline
-
-        if (choice == 1 || choice == 2) {
-            System.out.print("Enter asset number to " + (choice == 1 ? "edit" : "remove") + ": ");
-            int assetIndex = scanner.nextInt() - 1;
-            scanner.nextLine(); // consume newline
-
-            if (assetIndex < 0 || assetIndex >= assets.size()) {
-                System.out.println("Invalid asset number.");
-                return;
+        while (true) {
+            System.out.println("\n=== Your Assets ===");
+            for (int i = 0; i < assets.size(); i++) {
+                Asset asset = assets.get(i);
+                System.out.printf("%d. %s (%s) - Qty: %.2f, Price: %.2f, Date: %s\n",
+                        i + 1, asset.getName(), asset.getType(),
+                        asset.getQuantity(), asset.getPurchasePrice(), asset.getPurchaseDate());
             }
 
-            Asset asset = assets.get(assetIndex);
+            System.out.println("\nOptions:");
+            System.out.println("1. Edit Asset");
+            System.out.println("2. Remove Asset");
+            System.out.println("3. Back to Main Menu");
+            System.out.print("Choose an option: ");
 
-            if (choice == 1) {
-                editAsset(asset);
-            } else {
-                boolean success = portfolioService.removeAsset(asset.getId());
-                if (success) {
-                    System.out.println("Asset removed successfully.");
-                } else {
-                    System.out.println("Failed to remove asset.");
-                }
+            int choice = scanner.nextInt();
+            scanner.nextLine(); // consume newline
+
+            switch (choice) {
+                case 1:
+                case 2:
+                    System.out.print("Enter asset number to " + (choice == 1 ? "edit" : "remove") + ": ");
+                    int assetIndex;
+                    try {
+                        assetIndex = scanner.nextInt() - 1;
+                        scanner.nextLine(); // consume newline
+                    } catch (Exception e) {
+                        System.out.println("Invalid asset number.");
+                        scanner.nextLine(); // clear invalid input
+                        continue;
+                    }
+
+                    if (assetIndex < 0 || assetIndex >= assets.size()) {
+                        System.out.println("Invalid asset number.");
+                        continue;
+                    }
+
+                    Asset asset = assets.get(assetIndex);
+                    if (choice == 1) {
+                        editAsset(asset);
+                    } else {
+                        boolean success = portfolioService.removeAsset(asset.getId());
+                        System.out.println(success ? "Asset removed successfully." : "Failed to remove asset.");
+                    }
+                    break;
+                case 3:
+                    return;
+                default:
+                    System.out.println("Invalid option. Please try again.");
             }
         }
     }
-
     private static void editAsset(Asset asset) {
         System.out.println("\n=== Edit Asset ===");
         System.out.println("Current values:");
