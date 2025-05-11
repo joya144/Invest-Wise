@@ -115,8 +115,6 @@ public class PortfolioService {
         if (portfolio == null) {
             // Create new portfolio and load assets
             portfolio = new Portfolio(userId);
-            List<Asset> assets = assetRepository.findByUserId(userId);
-            assets.forEach(portfolio::addAsset);
             userPortfolios.put(userId, portfolio);
         }
 
