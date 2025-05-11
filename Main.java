@@ -520,6 +520,7 @@ public class Main {
         userRepository.save(user2);
 
 
+
         initializeSampleData(user1.getId(), user2.getId());
     }
 
