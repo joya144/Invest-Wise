@@ -87,13 +87,4 @@ public class Portfolio {
         return zakatableValue * 0.025; // 2.5%
     }
 
-    // Get asset distribution by type
-    public String getAssetDistribution() {
-        StringBuilder distribution = new StringBuilder();
-        for (Asset asset : assets) {
-            double percentage = (asset.getPurchasePrice() * asset.getQuantity()) / totalValue * 100;
-            distribution.append(String.format("%s: %.2f%%\n", asset.getType(), percentage));
-        }
-        return distribution.toString();
-    }
 }
