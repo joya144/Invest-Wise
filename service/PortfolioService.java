@@ -100,10 +100,6 @@ public class PortfolioService {
     }
 
 
-    public String getAssetDistribution(String userId) {
-        return getOrCreatePortfolio(userId).getAssetDistribution();
-    }
-
     public double calculateZakat(String userId) {
         return getOrCreatePortfolio(userId).calculateZakat();
     }
