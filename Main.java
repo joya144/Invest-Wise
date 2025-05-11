@@ -288,14 +288,15 @@ public class Main {
         }
     }
     private static void manageAssets() {
-        List<Asset> assets = portfolioService.getUserAssets(currentUser.getId());
-
-        if (assets.isEmpty()) {
-            System.out.println("You don't have any assets yet.");
-            return;
-        }
-
         while (true) {
+
+            List<Asset> assets = portfolioService.getUserAssets(currentUser.getId());
+
+            if (assets.isEmpty()) {
+                System.out.println("You don't have any assets yet.");
+                return;
+            }
+
             System.out.println("\n=== Your Assets ===");
             for (int i = 0; i < assets.size(); i++) {
                 Asset asset = assets.get(i);
@@ -338,6 +339,7 @@ public class Main {
                     } else {
                         boolean success = portfolioService.removeAsset(asset.getId());
                         System.out.println(success ? "Asset removed successfully." : "Failed to remove asset.");
+
                     }
                     break;
                 case 3:
@@ -392,20 +394,52 @@ public class Main {
     private static void addFinancialGoal() {
         System.out.println("\n=== Add Financial Goal ===");
 
+        String type;
+
         System.out.println("Goal Types: Retirement, Wealth Accumulation");
         System.out.print("Enter goal type: ");
-        String type = scanner.nextLine();
+        type = scanner.nextLine().trim();
 
-        System.out.print("Enter goal name: ");
-        String name = scanner.nextLine();
+        String name;
+        while (true) {
+            System.out.print("Enter goal name: ");
+            name = scanner.nextLine().trim();
+            if (!name.isEmpty()) {
+                break;
+            }
+            System.out.println(" Goal name cannot be empty. Please try again.");
+        }
 
-        System.out.print("Enter target amount: ");
-        double targetAmount = scanner.nextDouble();
-        scanner.nextLine(); // consume newline
 
-        System.out.print("Enter deadline (YYYY-MM-DD): ");
-        String dateStr = scanner.nextLine();
-        LocalDate deadline = LocalDate.parse(dateStr);
+        double targetAmount;
+        while (true) {
+            System.out.print("Enter target amount: ");
+            try {
+                targetAmount = scanner.nextDouble();
+                if (targetAmount > 0) {
+                    scanner.nextLine(); // consume newline
+                    break;
+                }
+                System.out.println(" Target amount must be greater than 0. Please try again.");
+            } catch (Exception e) {
+                System.out.println(" Invalid input. Please enter a valid number.");
+                scanner.nextLine(); // Clear invalid input
+            }
+        }
+        LocalDate deadline;
+        while (true) {
+            System.out.print("Enter deadline (YYYY-MM-DD): ");
+            String dateStr = scanner.nextLine().trim();
+            try {
+                deadline = LocalDate.parse(dateStr);
+                if (deadline.isAfter(LocalDate.now())) {
+                    break;
+                }
+                System.out.println(" Deadline must be in the future. Please try again.");
+            } catch (Exception e) {
+                System.out.println(" Invalid date format. Please use YYYY-MM-DD format.");
+            }
+        }
 
         boolean success = goalService.addGoal(
                 currentUser.getId(), name, type, targetAmount, deadline);
@@ -413,7 +447,7 @@ public class Main {
         if (success) {
             System.out.println("Financial goal added successfully!");
         } else {
-            System.out.println("Failed to add goal. Please check your inputs.");
+            System.out.println("Failed to add goal. Please try again.");
         }
     }
 
@@ -427,10 +461,9 @@ public class Main {
 
         System.out.println("\n=== Your Financial Goals ===");
         for (FinancialGoal goal : goals) {
-            double progressPercent = (goal.getCurrentProgress() / goal.getTargetAmount()) * 100;
-            System.out.printf("- %s (%s)\n  Target: %.2f, Progress: %.2f (%.1f%%)\n  Deadline: %s\n",
+            System.out.printf("- %s (%s)\n  Target: %.2f\n  Deadline: %s\n",
                     goal.getName(), goal.getType(), goal.getTargetAmount(),
-                    goal.getCurrentProgress(), progressPercent, goal.getDeadline());
+                    goal.getDeadline());
         }
     }
 
@@ -455,7 +488,6 @@ public class Main {
         System.out.printf("Zakat Obligation: %.2f EGP\n", report.getZakatObligation());
         System.out.println("Number of Assets: " + report.getAssets().size());
         System.out.println("Number of Goals: " + report.getGoals().size());
-        scanner.nextLine();
         // Export options
         System.out.println("1. Export as TXT");
         System.out.println("2. Back to Main Menu");

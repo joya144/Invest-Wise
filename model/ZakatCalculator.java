@@ -22,6 +22,6 @@ public class ZakatCalculator {
     private static boolean isZakatable(String assetType) {
         // Zakat is applicable on gold, cash equivalents, and some other assets
         // Stocks and real estate may have different rules
-        return assetType.equals("Gold") || assetType.equals("Cash");
+        return assetType.equals("Gold") || assetType.equals("Cash") || assetType.equals("Stocks");
     }
 }

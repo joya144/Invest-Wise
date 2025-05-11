@@ -53,7 +53,6 @@ public class FinancialReport {
             double progressPercent = (goal.getCurrentProgress() / goal.getTargetAmount()) * 100;
             sb.append("- ").append(goal.getName()).append(" (").append(goal.getType()).append(")\n");
             sb.append("  Target: ").append(goal.getTargetAmount()).append(" EGP\n");
-            sb.append("  Progress: ").append(String.format("%.1f", progressPercent)).append("%\n");
             sb.append("  Deadline: ").append(goal.getDeadline()).append("\n\n");
         }
 
