@@ -118,7 +118,6 @@ public class PortfolioService {
             userPortfolios.put(userId, portfolio);
         }
 
-
         return portfolio;
     }
 }
