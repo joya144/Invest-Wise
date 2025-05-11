@@ -86,5 +86,4 @@ public class Portfolio {
     public double calculateZakat() {
         return zakatableValue * 0.025; // 2.5%
     }
-
 }
