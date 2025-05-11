@@ -168,6 +168,14 @@ public class Main {
                 break;
             }
             System.out.println("Passwords do not match. Please try again.");
+            while (true) {
+                System.out.print("Choose a password (min 8 chars): ");
+                password = scanner.nextLine();
+                if (authService.isValidPassword(password)) {
+                    break;
+                }
+                System.out.println("Invalid password. Must be at least 8 characters.");
+            }
         }
 
 
